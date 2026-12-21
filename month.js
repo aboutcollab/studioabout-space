@@ -58,7 +58,7 @@
       const dayWords = S.h < M.min_guest ? `at least ${M.min_guest} hours, the clean inside` : 'half a day or a full day, the clean inside';
       const offM = market - mine, offG = theirs - mine;
       if (!told && window.saCount) { told = true; window.saCount('month_ready', { events: S.n, hours: S.h, floor: b.key }); }   // once a page, only when counting is on
-      const pct = (off, ref) => (ref ? Math.round(100 * off / ref) : 0);
+      const pct = (off, ref) => (ref ? Math.floor(100 * off / ref + 1e-9) : 0);   // rounded DOWN, like the page's own table (Helena, 21 Dec 2026): never in our favour
       x += `<p class="r-meta">${S.n === 1 ? 'One event' : `${S.n} events`} a month, ${S.h} ${S.h === 1 ? 'hour' : 'hours'} each, on the ${b.chip.replace(/^the /, '')}:</p>` +
            line('At the typical Amsterdam price', `${eur(b.mk4)} for 4 hours, ${eur(b.mk8)} for 8, room only`, eur(market), 'r-ref') +
            line('At our guests’ price', dayWords, eur(theirs), 'r-ref') +
