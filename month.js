@@ -3,9 +3,13 @@
 // picks the size of the floor), how often, how long. On the right the floor three ways, line on line: at the
 // typical Amsterdam price, at our guests' price, and yours as a maker; "it's two comparisons".
 // Every number comes from window.SA_MONTH, which the build writes from the engines (web/shared/site_data.py;
-// the market from strategy/event_venues.py). No hours are added: the hours you book hold your setting up and
-// clearing out (Helena, 31 Aug). The market counts only your hours, with its cleaning inside its price; many
-// venues rent by the half day only, so a short booking costs more there than this shows.
+// the market from its MARKET_ANCHOR, Helena's anchor of 21 Dec 2026). No hours are added: the hours you book hold
+// your setting up and clearing out (Helena, 31 Aug). The market is the room only, for your hours: band.market[h],
+// the middle of what the same Amsterdam rooms ask for h hours, each room by its own published prices (Helena,
+// 21 Dec 2026: nothing doubled, no line drawn, never higher than our own research; web/shared/market_hours.py).
+// 20 Dec 2026: our guests pay half a day or a full day with the clean inside, then each extra hour (the price card
+// of 5 Dec), and never fewer than four hours. The build works both totals out with the price book's own function
+// for every number of hours (band.guest[h], band.you[h]); nothing is multiplied here but the events a month.
 // Helena, 29 Oct 2026: it starts EMPTY, nothing chosen, so a maker sees it is theirs to fill in ("as pessoas nem
 // entendem que elas que têm que fazer a simulação"); the right side invites them through the four questions and
 // adds up once they are answered. Every kind of event has the three sizes of floor.
@@ -16,6 +20,7 @@
   const eur = (v) => '€' + Math.round(v).toLocaleString('nl-NL');
   const eurc = (v) => '€' + (v % 1 ? v.toFixed(2) : String(v));
   const S = { setup: null, band: null, n: null, h: null };        // empty: the maker fills it in
+  let told = false;                                               // the counter hears of one added-up month a page (sa-count.js)
   const ASK = [['setup', 'What kind of event?'], ['band', 'How many people?'], ['n', 'How many events a month?'], ['h', 'How long, each time?']];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+v || lo)));
   const bandOf = (k) => M.bands.find((b) => b.key === k);
@@ -47,19 +52,21 @@
     let x = line('Your studio', 'everything in', eur(M.studio)), mine = 0;
     if (!noEvents) {
       const b = bandOf(S.band);
-      const market = S.n * S.h * b.market;                    // the typical Amsterdam venue, your hours, its cleaning inside
-      const theirs = S.n * (S.h * b.price + b.clean);         // our outside guests
-      mine = S.n * (S.h * M.rate + b.tclean);                 // you, at the studio rate
+      const market = S.n * b.market[S.h];                     // a typical Amsterdam room of that size, your hours, room only
+      const theirs = S.n * b.guest[S.h];                      // our outside guests: half a day, a full day, extra hours
+      mine = S.n * b.you[S.h];                                // you, at the studio rate, plus the clean
+      const dayWords = S.h < M.min_guest ? `at least ${M.min_guest} hours, the clean inside` : 'half a day or a full day, the clean inside';
       const offM = market - mine, offG = theirs - mine;
+      if (!told && window.saCount) { told = true; window.saCount('month_ready', { events: S.n, hours: S.h, floor: b.key }); }   // once a page, only when counting is on
       const pct = (off, ref) => (ref ? Math.round(100 * off / ref) : 0);
       x += `<p class="r-meta">${S.n === 1 ? 'One event' : `${S.n} events`} a month, ${S.h} ${S.h === 1 ? 'hour' : 'hours'} each, on the ${b.chip.replace(/^the /, '')}:</p>` +
-           line('At the typical Amsterdam price', `${eurc(b.market)} an hour, their cleaning inside`, eur(market), 'r-ref') +
-           line('At our guests’ price', `${eur(b.price)} an hour and ${eur(b.clean)} cleaning`, eur(theirs), 'r-ref') +
+           line('At the typical Amsterdam price', `${eur(b.mk4)} for 4 hours, ${eur(b.mk8)} for 8, room only`, eur(market), 'r-ref') +
+           line('At our guests’ price', dayWords, eur(theirs), 'r-ref') +
            line('Your price as a maker', `${eur(M.rate)} an hour and ${eur(b.tclean)} cleaning`, eur(mine), 'r-you') +
            `<div class="r-total"><span>Your month</span><span>${eur(M.studio + mine)}</span></div><div class="r-sub"><span>plus BTW</span><span></span></div>` +
            (offM > 0
              ? `<p class="r-save">On the floor you pay <b>${eur(offM)}</b> less than the Amsterdam market (<b>${pct(offM, market)}%</b>) and <b>${eur(offG)}</b> less than our guests (<b>${pct(offG, theirs)}%</b>).</p>`
-             : `<p class="r-save">You pay <b>${eur(offG)}</b> less than our guests (<b>${pct(offG, theirs)}%</b>). For so short a booking the market looks cheaper here, but many venues only rent by the half day.</p>`);
+             : `<p class="r-save">You pay <b>${eur(offG)}</b> less than our guests (<b>${pct(offG, theirs)}%</b>).</p>`);
     } else {
       x += `<div class="r-total"><span>Your month</span><span>${eur(M.studio)}</span></div><div class="r-sub"><span>plus BTW</span><span></span></div>` +
            `<p class="r-note">Host an event and see what you save on the floor.</p>`;

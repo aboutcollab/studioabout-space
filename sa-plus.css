@@ -333,3 +333,69 @@ main :is(h1,h2,h3){text-wrap:balance}
 .sa-chipbtn{position:absolute;right:14px;bottom:14px;background:var(--orange);color:#000;border:0;text-decoration:none;font:inherit;font-weight:700;font-size:var(--small);line-height:1.2;padding:8px 14px;border-radius:50px;cursor:pointer}
 .sa-chipbtn:focus-visible{outline:3px solid #000;outline-offset:2px}
 @media (max-width:560px){.sa-chipbtn{bottom:auto;top:14px}}
+
+/* 26 Nov 2026: the studios site shows pictures of Peter's model in his 3D box (no 3D loaded): always 16:9, the
+   picture filling it, a soft fade when a set-up is picked */
+.sa3d[data-sa3d=still] .sa3d-stage,.sa-o3d .sa3d[data-sa3d=still] .sa3d-stage{aspect-ratio:16/9;height:auto}
+.sa3d[data-sa3d=still] .sa3d-still{object-fit:cover}
+/* every price, line on line: the outside guest's beside the tenant's */
+.sa-prices{width:100%;border-collapse:collapse;margin:24px 0 8px;font-size:var(--small)}
+.sa-prices th,.sa-prices td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.12)}
+.sa-prices thead th{font-weight:700;border-bottom:2px solid #000}
+.sa-prices tbody th{font-weight:700;width:28%}
+.sa-prices td.you{background:rgba(1,153,153,.08)}
+@media (max-width:720px){
+  .sa-prices thead{display:none}
+  .sa-prices tr{display:block;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.12)}
+  .sa-prices th,.sa-prices td{display:block;border:0;padding:3px 0;width:auto}
+  .sa-prices tbody th{width:auto}
+  .sa-prices td::before{display:block;font-weight:700;font-size:.85em;opacity:.65}
+  .sa-prices td:nth-of-type(1)::before{content:"Our guests"}
+  .sa-prices td.you::before{content:"You, a tenant"}
+  .sa-prices td.you{background:none}
+}
+
+/* 20 Dec 2026, studios site version 4: on a phone the market table (4 hours on the floor, three prices side by side)
+   was wider than the screen and lost its first and last column. The small lines under each price may wrap, and the
+   label column gives room. Checked at 390 px and 320 px. */
+@media (max-width:700px){
+  .sa-mkt{table-layout:fixed;width:100%}
+  .sa-mkt th:first-child{width:21%}
+  .sa-mkt td.eur small{white-space:normal;font-size:12.5px;line-height:1.3}
+  .sa-mkt thead th{font-size:13.5px;line-height:1.25}
+  .sa-mkt th,.sa-mkt td{padding:10px 3px}
+  .sa-mkt td.eur{font-size:16px}
+}
+
+/* 20 Dec 2026, studios site: the moving pictures of the new website (Peter's design rounds of 10 and 11 Dec). The still
+   stands; the silent loop lies over it and shows once it plays (sa-plus.js adds .on). */
+video.sa-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease;pointer-events:none}
+video.sa-loop.on{opacity:1}
+.sa-filmsq .sa-chiplabel{z-index:2}
+.sa-filmbox{position:relative;width:100%;overflow:hidden;background:#f3f1ea}
+.sa-view .sa-filmbox img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+
+/* 20 Dec 2026 (Helena, on the community page: "the logo is completely cut… very badly cut"). Two repairs.
+   1. The square with the two logos no longer leans on container units, and it can never cut what is in it: every size is
+      a share of the square's own width, and a browser that lays it out taller lets the square grow instead of cutting.
+   2. The header on a phone: the logo, the coffee button and the menu button were exactly as wide as a 390 px screen,
+      so the button touched the logo, and on a narrower phone the menu button fell off the screen. Measured at 390, 375,
+      360 and 320 px. */
+.sa-osq.sa-sqlogo{overflow:visible;gap:0;padding:8%}
+.sa-sqlogo>.sa-lg{width:100%}
+.sa-sqlogo .sa-lg svg{width:60%!important;height:auto!important;flex:none}
+.sa-sqlogo .sa-lg img{width:48%;height:auto;aspect-ratio:460/293;flex:none}
+.sa-sqlogo .sa-plusbig{width:10%;flex:none;margin:4.2% 0}
+.sa-sqlogo .sa-iglink{margin-top:4.2%}
+@media (max-width:480px){
+  .sa-logo{margin-right:10px}
+  .sa-book{font-size:14px;padding:9px 13px 9px 11px;gap:7px}
+  .sa-book i{width:11px;height:11px}
+  .sa-burger{margin-left:8px}
+}
+@media (max-width:370px){
+  .sa-logo svg{width:100px!important}
+  .sa-book{font-size:13px;padding:8px 11px}
+  .sa-book i{display:none}
+  .sa-burger{margin-left:4px}
+}
